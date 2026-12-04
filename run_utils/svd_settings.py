@@ -103,6 +103,15 @@ def min_svd_parameters(*, iterations=None, solve_iterations=None, damping=None,
     return parameters
 
 
+def preset_min_svd_parameters(**kwargs):
+    parameters = min_svd_parameters(**kwargs)
+    if parameters["solver_method"] == DEFAULT_MIN_SVD_METHOD:
+        for name in DENSE_DEFAULTS:
+            if kwargs.get(name) is None:
+                parameters[name] = 0
+    return parameters
+
+
 def normalize_min_svd_parameters(parameters):
     """Adopt the authorized positive protocol unless strict rank policy is explicit."""
     method = parameters.get("solver_method")

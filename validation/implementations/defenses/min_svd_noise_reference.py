@@ -1,7 +1,7 @@
 
 from run_def import grad_transform, function_package
-from run_utils.svd_settings import min_svd_parameters
-from run_utils.bound_settings import DEFAULT_BOUND_METHOD, bound_parameters
+from run_utils.svd_settings import preset_min_svd_parameters
+from run_utils.bound_settings import LEGACY_BOUND_METHOD, bound_parameters
 
 from validation.implementations.defenses.defense_def import (
     defense_preset_def,
@@ -15,7 +15,7 @@ def min_svd_noise_reference(
     iterations: int | None = None,
     solve_iterations: int | None = None,
     damping: float | None = None,
-    bound_method: str = DEFAULT_BOUND_METHOD,
+    bound_method: str = LEGACY_BOUND_METHOD,
     residual_l2: float = 0.0,
     residual_fraction: float = 0.1,
     solver_method: str | None = None,
@@ -27,6 +27,7 @@ def min_svd_noise_reference(
     relative_rank_tolerance: float | None = None,
     dense_max_elements: int | None = None,
     dense_max_input_size: int | None = None,
+    softplus_beta: float | None = None,
 ) -> list[grad_transform]:
 
     if not 0.0 < percent <= 1.0:
@@ -42,9 +43,10 @@ def min_svd_noise_reference(
     calibration_parameters = bound_parameters(
         target_error=target_error, mu_j=mu_j, bound_method=bound_method,
         residual_l2=residual_l2, residual_fraction=residual_fraction,
+        softplus_beta=softplus_beta,
     )
 
-    solver_parameters = min_svd_parameters(
+    solver_parameters = preset_min_svd_parameters(
         iterations=iterations, solve_iterations=solve_iterations, damping=damping,
         solver_method=solver_method, krylov_max_iterations=krylov_max_iterations,
         krylov_check_every=krylov_check_every, krylov_max_elements=krylov_max_elements,

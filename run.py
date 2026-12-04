@@ -56,6 +56,9 @@ def execute_description(description, *, skip_existing=True, progress=None):
     data = dataset_dict[description.data.dataset]
     seed_everything(seeds["model"])
     model = reconciliation(definition, data, definition.model_builder())
+    if description.model_checkpoint is not None:
+        weights = torch.load(description.model_checkpoint, map_location="cpu", weights_only=True)
+        model.load_state_dict(weights)
     model.eval()
     model_rng_state = torch.random.get_rng_state()
     progress["phase"] = "data_sampling"
@@ -83,7 +86,7 @@ def execute_description(description, *, skip_existing=True, progress=None):
     metadata.update({
         "model_state_sha256": model_fingerprint(model),
         "model_mode": "eval",
-        "model_weights": "random_initialization",
+        "model_weights": description.model_checkpoint or "random_initialization",
         "dataset": description.data.dataset,
         "dataset_split": getattr(data, "split", None),
         "input_space": getattr(data, "input_space", "raw_pixels"),

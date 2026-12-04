@@ -13,7 +13,7 @@ BOUND_SCALERS = {"lower_bound_threshold", "max_svd_reference_scale"}
 
 
 def bound_parameters(*, target_error, mu_j, bound_method=DEFAULT_BOUND_METHOD,
-                     residual_l2=0.0, residual_fraction=0.1):
+                     residual_l2=0.0, residual_fraction=0.1, softplus_beta=None):
     """Build a serializable manual-constant calibration configuration."""
     if bound_method not in {DEFAULT_BOUND_METHOD, LEGACY_BOUND_METHOD}:
         raise ValueError(f"Unknown lower-bound method: {bound_method}")
@@ -31,6 +31,9 @@ def bound_parameters(*, target_error, mu_j, bound_method=DEFAULT_BOUND_METHOD,
         "mu_j": mu_j,
         "bound_method": bound_method,
     }
+    if softplus_beta is not None:
+        parameters.pop("mu_j")
+        parameters.update(mu_j_method="empirical", softplus_beta=softplus_beta)
     if bound_method == DEFAULT_BOUND_METHOD:
         parameters.update(residual_l2=residual_l2, residual_fraction=residual_fraction)
     return parameters

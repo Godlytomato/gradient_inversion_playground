@@ -55,11 +55,11 @@ class BoundSettingsTests(unittest.TestCase):
                 preset = self.registries["defenses"][name]
                 transformation = preset.build(mu_j=0.)[0]
                 settings = transformation.transform.parameters["scaling"]["parameters"]
-                self.assertEqual(settings["bound_method"], DEFAULT_BOUND_METHOD)
-                self.assertEqual(settings["residual_l2"], 0.)
-                self.assertEqual(settings["residual_fraction"], .1)
+                self.assertEqual(settings["bound_method"], LEGACY_BOUND_METHOD)
+                self.assertNotIn("residual_l2", settings)
+                self.assertNotIn("residual_fraction", settings)
                 self.assertEqual(settings["mu_j"], 0.)
-                explicit = preset.build(residual_l2=.2, residual_fraction=.3)[0]
+                explicit = preset.build(bound_method=DEFAULT_BOUND_METHOD, residual_l2=.2, residual_fraction=.3)[0]
                 params = explicit.transform.parameters["scaling"]["parameters"]
                 self.assertEqual(params["residual_l2"], .2)
                 self.assertEqual(params["residual_fraction"], .3)

@@ -51,8 +51,12 @@ def generate_run(
     ).parameters:
         defense_parameters["target_error"] = target
 
-    defense = defense_preset.build(**defense_parameters)
     model = model_preset.build()
+    if model.startswith("resnet") and "softplus_beta" in inspect.signature(
+        defense_preset.builder
+    ).parameters:
+        defense_parameters["softplus_beta"] = 10.0
+    defense = defense_preset.build(**defense_parameters)
     data = dataset_preset.build()
 
     name = (

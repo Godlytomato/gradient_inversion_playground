@@ -15,7 +15,7 @@ def normalize_config(config):
             raise TypeError("Configuration mapping keys must be strings")
         # Adding an unused optional evaluator must not invalidate existing runs.
         return {key: normalize_config(value) for key, value in config.items()
-                if key != "evaluation_target_clip_confidence" or value is not None}
+                if key not in {"evaluation_target_clip_confidence", "model_checkpoint"} or value is not None}
     if isinstance(config, (list, tuple)):
         return [normalize_config(value) for value in config]
     if config is None or isinstance(config, (str, int, float, bool)):

@@ -1,5 +1,5 @@
 from run_def import grad_transform, function_package
-from run_utils.svd_settings import min_svd_parameters
+from run_utils.svd_settings import preset_min_svd_parameters
 
 from validation.implementations.defenses.defense_def import (
     defense_preset_def,
@@ -27,7 +27,7 @@ def min_svd_pruning(
             "Pruning percentage must be between 0 and 1"
         )
 
-    solver_parameters = min_svd_parameters(
+    solver_parameters = preset_min_svd_parameters(
         iterations=iterations, solve_iterations=solve_iterations, damping=damping,
         solver_method=solver_method, krylov_max_iterations=krylov_max_iterations,
         krylov_check_every=krylov_check_every, krylov_max_elements=krylov_max_elements,
