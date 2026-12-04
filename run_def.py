@@ -112,6 +112,7 @@ class run_desc:
     observer: observer_description | None = None
     experiment_seed: int = 0
     protocol_version: int = 2
+    model_checkpoint: str | None = None
 
 
 # =========================================================

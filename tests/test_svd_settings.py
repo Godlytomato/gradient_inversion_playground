@@ -60,7 +60,7 @@ class SvdSettingsTests(unittest.TestCase):
             with self.subTest(preset=name):
                 preset = self.registries["defenses"][name]
                 current = preset.build()[0]
-                expected = min_svd_parameters()
+                expected = min_svd_parameters(dense_max_elements=0, dense_max_input_size=0)
                 self.assertEqual(current.ranking_policy.parameters, expected)
                 if current.transform.name == "noise":
                     self.assertEqual(current.transform.parameters["construction"]["parameters"], expected)

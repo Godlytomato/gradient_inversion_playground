@@ -1,6 +1,6 @@
 
 from run_def import grad_transform, function_package
-from run_utils.bound_settings import DEFAULT_BOUND_METHOD, bound_parameters
+from run_utils.bound_settings import LEGACY_BOUND_METHOD, bound_parameters
 
 from validation.implementations.defenses.defense_def import (
     defense_preset_def,
@@ -11,9 +11,10 @@ def laplace_noise_reference(
     target_error: float = 0.02,
     mu_j: float = 0.1,
     percent: float = 1.0,
-    bound_method: str = DEFAULT_BOUND_METHOD,
+    bound_method: str = LEGACY_BOUND_METHOD,
     residual_l2: float = 0.0,
     residual_fraction: float = 0.1,
+    softplus_beta: float | None = None,
 ) -> list[grad_transform]:
 
     if not 0.0 <= percent <= 1.0:
@@ -29,6 +30,7 @@ def laplace_noise_reference(
     calibration_parameters = bound_parameters(
         target_error=target_error, mu_j=mu_j, bound_method=bound_method,
         residual_l2=residual_l2, residual_fraction=residual_fraction,
+        softplus_beta=softplus_beta,
     )
 
     return [

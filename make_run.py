@@ -13,35 +13,23 @@ from validation.registries.registry_builder import build_registries
 from validation.validator import validate_compatibility, validate_run
 
 TARGET_MSE = 0.02
-SOFTPLUS_BETA = 10.0
-RUN_TAG = "resnet_softplus10_bound_mse_stop_v2"
+RUN_TAG = "run_1"
 OUTPUT_DIR = Path("schedule")
-
-
-def configure_resnet_threshold(description):
-    """Use empirical mu_J on a Softplus surrogate for ResNet bounds."""
-    if not description.model.startswith("resnet"):
-        return
-
-    for transformation in description.gradient_transformations:
-        transform = transformation.transform
-        if transform.name != "noise":
-            continue
-        scaling = transform.parameters.get("scaling", {})
-        if scaling.get("name") != "lower_bound_threshold":
-            continue
-
-        parameters = scaling.setdefault("parameters", {})
-        parameters.pop("mu_j", None)
-        parameters["mu_j_method"] = "empirical"
-        parameters["softplus_beta"] = SOFTPLUS_BETA
+CHECKPOINTS = {
+    "lenet5": "checkpoints/lenet5_cifar10.pt",
+    "resnet18": "checkpoints/resnet18_cifar10.pt",
+}
 
 
 def main():
     presets = build_registries()
+    for checkpoint in CHECKPOINTS.values():
+        if not Path(checkpoint).is_file():
+            raise FileNotFoundError(checkpoint)
     generated = 0
 
-    for attack, defense, model, dataset in product(
+    for trained, attack, defense, model, dataset in product(
+        [False, True],
         presets["attacks"].values(),
         presets["defenses"].values(),
         [presets["models"]["resnet18"],presets["models"]["lenet5"]],
@@ -49,19 +37,19 @@ def main():
     ):
         validate_compatibility(attack, defense, model, dataset)
         description = generate_run(
-            attack, defense, model, dataset, target=TARGET_MSE
+            attack, defense, model, dataset, target=TARGET_MSE,
+            success_policies=[function_package("target_mse", {"threshold": TARGET_MSE})],
+            fail_policies=[
+                function_package("no_improvement", {
+                    "metric": "mse", "patience": 200, "minimum_change": 1e-4,
+                }),
+                function_package("max_iterations", {"limit": attack.max_iterations}),
+            ],
+            best_selection=best_selection_description("mse", "minimize"),
         )
-        observer = description.observer
-        observer.success_policies = [function_package("target_mse", {"threshold": TARGET_MSE})]
-        observer.fail_policies = [
-            function_package("no_improvement", {
-                "metric": "mse", "patience": 200, "minimum_change": 1e-4,
-            }),
-            function_package("max_iterations", {"limit": attack.max_iterations}),
-        ]
-        observer.best_selection = best_selection_description("mse", "minimize")
-        configure_resnet_threshold(description)
-        description.name = f"{RUN_TAG}__{description.name}"
+        prefix = "02_TRAINED" if trained else "01_UNTRAINED"
+        description.model_checkpoint = CHECKPOINTS[description.model] if trained else None
+        description.name = f"{prefix}__{RUN_TAG}__{description.name}"
         validate_run(description)
         save_yaml(description, OUTPUT_DIR)
         generated += 1
