@@ -196,10 +196,9 @@ For scientific assumptions, numerical convergence limits, and the difference bet
 
 ## Denoising evaluation
 
-From the repository root, run `make denoising-report` for the included CIFAR-10 image pair.
-Open `denoising_report/summary.csv` for raw and filtered MSE, or `pair_00001.png` in that directory for the reference, raw image and filtered image.
-To evaluate your own saved images, pass `DENOISING_MANIFEST=path/to/manifest.csv` and optionally `DENOISING_OUTPUT=path/to/report` to the same target.
-The pilot and validation CSVs require image files at their listed paths.
+From the repository root, run `make denoising-report` to score saved single-image CIFAR-10 runs in `database/playground.db`. Open `denoising_report/runner/scores.csv` for the four scores per complete pair and `denoising_report/runner/summary.csv` for counts and paired averages. To use another database or output directory, run `make denoising-report DENOISING_DB=path/to/runs.db DENOISING_OUTPUT=path/to/report`.
+
+The [study guide](experiments/denoising/README.md) describes matching, exclusions, and the saved-image fallback. The pilot and validation manifests are historical plans.
 
 For new YAML runs, append `- name: denoised_mse` to the existing `observer.metrics` list alongside `mse`.
 The observer scores the same aligned batch after a channel-wise 3×3 opening followed by closing. Add `denoised_mse` to the logging metric list if you want its per-step history. Computing the optional metric copies images to CPU.
