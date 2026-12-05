@@ -194,11 +194,17 @@ This is an **experimental research codebase**, not a deployed privacy service or
 
 For scientific assumptions, numerical convergence limits, and the difference between empirical evidence and certified claims, see the [technical guide](docs/TECHNICAL_GUIDE.md), [scientific-readiness analysis](docs/SCIENTIFIC_READINESS.md), and [residual-bound discussion](docs/RESIDUAL_BOUND.md).
 
-## Denoising evaluation
+## Query saved metrics
 
-From the repository root, run `make denoising-report` to score saved single-image CIFAR-10 runs in `database/playground.db`. Open `denoising_report/runner/scores.csv` for the four scores per complete pair and `denoising_report/runner/summary.csv` for counts and paired averages. To use another database or output directory, run `make denoising-report DENOISING_DB=path/to/runs.db DENOISING_OUTPUT=path/to/report`.
+From the repository root, open the runner database with `sqlite3 -readonly database/playground.db` and query the metrics saved at the selected step.
 
-The [study guide](experiments/denoising/README.md) describes matching, exclusions, and the saved-image fallback. The pilot and validation manifests are historical plans.
+```sql
+SELECT id, name, outcome,
+       json_extract(summary, '$.best_step') AS best_step,
+       json_extract(summary, '$.best_metrics.mse') AS mse,
+       json_extract(summary, '$.best_metrics.denoised_mse') AS denoised_mse
+FROM runs
+ORDER BY id;
+```
 
-For new YAML runs, append `- name: denoised_mse` to the existing `observer.metrics` list alongside `mse`.
-The observer scores the same aligned batch after a channel-wise 3×3 opening followed by closing. Add `denoised_mse` to the logging metric list if you want its per-step history. Computing the optional metric copies images to CPU.
+A missing metric returns SQL `NULL`. To record both scores in future runs, include `mse` and `denoised_mse` in `observer.metrics`.
