@@ -6,22 +6,15 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean, median
 
+# Preserve direct invocation from the study directory.
+if __package__ in (None, ""):
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from observer.metrics.morphology import opening_closing
+
 import numpy as np
 from PIL import Image
-
-
-def opening_closing(array):
-    """Flat 3x3 square, independently on each plane of an (..., H, W) array."""
-    plane = np.asarray(array)
-    if plane.ndim < 2 or not np.isfinite(plane).all():
-        raise ValueError("Expected finite spatial planes")
-    # Edge replication has the same extrema as truncating a flat square at borders.
-    padding = [(0, 0)] * (plane.ndim - 2) + [(1, 1), (1, 1)]
-    for reduce in (np.min, np.max, np.max, np.min):
-        padded = np.pad(plane, padding, mode="edge")
-        windows = np.lib.stride_tricks.sliding_window_view(padded, (3, 3), axis=(-2, -1))
-        plane = reduce(windows, axis=(-2, -1))
-    return plane
 
 
 def write_csv(path, rows):

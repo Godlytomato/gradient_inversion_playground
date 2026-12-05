@@ -193,3 +193,13 @@ The runner initializes or migrates its SQLite database without deleting past exp
 This is an **experimental research codebase**, not a deployed privacy service or a demonstrated security guarantee. The standard generated protocol currently evaluates randomly initialized models in evaluation mode; that is **not** the same as benchmarking production-trained models. The multi-server disguise study works with constructed shares and attack simulations, not a live network deployment.
 
 For scientific assumptions, numerical convergence limits, and the difference between empirical evidence and certified claims, see the [technical guide](docs/TECHNICAL_GUIDE.md), [scientific-readiness analysis](docs/SCIENTIFIC_READINESS.md), and [residual-bound discussion](docs/RESIDUAL_BOUND.md).
+
+## Denoising evaluation
+
+From the repository root, run `make denoising-report` for the included CIFAR-10 image pair.
+Open `denoising_report/summary.csv` for raw and filtered MSE, or `pair_00001.png` in that directory for the reference, raw image and filtered image.
+To evaluate your own saved images, pass `DENOISING_MANIFEST=path/to/manifest.csv` and optionally `DENOISING_OUTPUT=path/to/report` to the same target.
+The pilot and validation CSVs require image files at their listed paths.
+
+For new YAML runs, append `- name: denoised_mse` to the existing `observer.metrics` list alongside `mse`.
+The observer scores the same aligned batch after a channel-wise 3×3 opening followed by closing. Add `denoised_mse` to the logging metric list if you want its per-step history. Computing the optional metric copies images to CPU.
