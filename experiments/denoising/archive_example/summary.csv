@@ -1,3 +1,0 @@
-model,state,attack,defense,rho,pre,post,n,mean_mse,median_mse,success_rate,mean_post_delta
-lenet5,untrained,idlg,archived-full-coalition,unknown,0,0,1,0.0018991243351915929,0.0018991243351915929,1,0.0
-lenet5,untrained,idlg,archived-full-coalition,unknown,0,1,1,0.004830033320517749,0.004830033320517749,1,0.002930908985326156
