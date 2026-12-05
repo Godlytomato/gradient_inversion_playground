@@ -3,6 +3,8 @@ import math
 import inspect
 
 import torch
+from transformations.draft_implimentations.draft_utils import flatten_scores, reshape_mask
+from transformations.ranking_implimentations.max_svd import max_svd
 from transformations.ranking_implimentations.transform_utils import record_numerical_diagnostic
 
 from transformations.transform_def import (
@@ -70,9 +72,22 @@ def max_svd_reference_scale(
 
     # construct the max-SVD reference direction
     try:
+        count = sum(int(mask.bool().sum().item()) for mask in selection_masks)
+        reference_masks = selection_masks
+        total = sum(mask.numel() for mask in selection_masks)
+        if 0 < count < total:
+            scores = max_svd(
+                package, context, iterations=reference_iterations,
+                tolerance=reference_tolerance, max_iterations=reference_max_iterations,
+            )
+            flat_scores = flatten_scores(scores)
+            reference_mask = torch.zeros_like(flat_scores, dtype=torch.bool)
+            reference_mask[torch.topk(flat_scores, k=count).indices] = True
+            reference_masks = reshape_mask(reference_mask, scores)
+
         reference_noise = max_svd_alignment(
             package,
-            selection_masks,
+            reference_masks,
             context,
             iterations=reference_iterations,
             tolerance=reference_tolerance,
@@ -89,7 +104,7 @@ def max_svd_reference_scale(
         reference_noise = lower_bound_threshold(
             package,
             reference_noise,
-            selection_masks,
+            reference_masks,
             context,
             target_error=target_error,
             mu_j=mu_j,
