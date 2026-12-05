@@ -4,9 +4,9 @@ PYTHON ?= python
 run:
 	$(PYTHON) make_run.py --run
 
-DENOISING_MANIFEST ?= experiments/denoising/archive_example.csv
-DENOISING_OUTPUT ?= denoising_report
+DENOISING_DB ?= database/playground.db
+DENOISING_OUTPUT ?= denoising_report/runner
 
 .PHONY: denoising-report
 denoising-report:
-	$(PYTHON) -m experiments.denoising.evaluate report "$(DENOISING_MANIFEST)" "$(DENOISING_OUTPUT)"
+	$(PYTHON) -m experiments.denoising.evaluate report --database "$(DENOISING_DB)" --output "$(DENOISING_OUTPUT)"
