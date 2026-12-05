@@ -1,0 +1,3 @@
+model,state,attack,image_index,defense,rho,pre,reference,reconstruction,iterations,seconds,post,mse,success,paired_post_delta
+lenet5,untrained,idlg,564,archived-full-coalition,unknown,0,../../results_old/residual_disguise_seed2026/ground_truth.png,../../results_old/residual_disguise_seed2026/idlg_9e2684fa11957e39/full/reconstruction.png,917,35.80341133195907,0,0.0018991243351915929,1,0.0
+lenet5,untrained,idlg,564,archived-full-coalition,unknown,0,../../results_old/residual_disguise_seed2026/ground_truth.png,../../results_old/residual_disguise_seed2026/idlg_9e2684fa11957e39/full/reconstruction.png,917,35.80341133195907,1,0.004830033320517749,1,0.002930908985326156

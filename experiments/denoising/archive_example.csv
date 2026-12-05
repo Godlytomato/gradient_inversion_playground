@@ -1,0 +1,2 @@
+model,state,attack,image_index,defense,rho,pre,reference,reconstruction,iterations,seconds
+lenet5,untrained,idlg,564,archived-full-coalition,unknown,0,../../results_old/residual_disguise_seed2026/ground_truth.png,../../results_old/residual_disguise_seed2026/idlg_9e2684fa11957e39/full/reconstruction.png,917,35.80341133195907
