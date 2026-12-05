@@ -46,15 +46,15 @@ def generate_run(
 
     # Pass target to defenses that require target_error.
     defense_parameters = {}
-    if "target_error" in inspect.signature(
-        defense_preset.builder
-    ).parameters:
+    builder_parameters = inspect.signature(defense_preset.builder).parameters
+    if "target_error" in builder_parameters:
         defense_parameters["target_error"] = target
 
     model = model_preset.build()
-    if model.startswith("resnet") and "softplus_beta" in inspect.signature(
-        defense_preset.builder
-    ).parameters:
+    if model == "lenet5" and defense_preset.name in {"min_svd_lower_bound", "min_svd_noise_reference"}:
+        # Single-image CIFAR fits 768 steps within the existing basis memory cap.
+        defense_parameters["krylov_max_iterations"] = 768
+    if model.startswith("resnet") and "softplus_beta" in builder_parameters:
         defense_parameters["softplus_beta"] = 10.0
     defense = defense_preset.build(**defense_parameters)
     data = dataset_preset.build()
