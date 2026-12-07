@@ -253,6 +253,17 @@ class HashAndHeatmapTests(unittest.TestCase):
         self.assertEqual(data[3].item(), 1)
         self.assertEqual(data[4].item(), 0)
 
+    def test_heatmap_separates_checkpoint_and_clip_evaluation_changes(self):
+        baseline = dict(id=1, model='lenet5', attack_name='dlg', defense_name='none',
+                        outcome='success', raw_description={})
+        for description in (
+            {'model_checkpoint': 'checkpoints/lenet5_cifar10.pt'},
+            {'observer': {'evaluation_target_clip_confidence': .9}},
+        ):
+            changed = dict(baseline, id=2, raw_description=description)
+            with self.subTest(description=description), self.assertRaisesRegex(ValueError, 'stratum'):
+                build_matrix([baseline, changed])
+
     def test_heatmap_budget_changes_create_different_attack_configurations(self):
         rows = [dict(id=i, model='m', attack_name='dlg', attack_hash='same-attack', defense_name='none',
                      outcome='success', raw_description=json.dumps({'observer': {'fail_policies': [

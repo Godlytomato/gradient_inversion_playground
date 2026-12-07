@@ -59,7 +59,7 @@ class IntegrationTests(unittest.TestCase):
                 path = save_yaml(description, Path(tmp))
                 self.assertEqual(run_hash(description), run_hash(read_run(str(path))))
                 count += 1
-        self.assertEqual(count, 9 * 26 * 3)
+        self.assertEqual(count, 9 * 27 * 3)
 
     def test_generated_target_reaches_calibrated_defenses(self):
         import inspect
