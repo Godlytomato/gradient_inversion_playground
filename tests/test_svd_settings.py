@@ -55,6 +55,27 @@ class SvdSettingsTests(unittest.TestCase):
             parameters.update(iterations=5, solve_iterations=8, damping=1e-4)
         return description
 
+    def test_single_image_lenet_schedules_enable_bounded_dense_min_svd(self):
+        r = self.registries
+        for name in MIN_PRESETS:
+            for model in ("lenet5", "resnet18"):
+                with self.subTest(preset=name, model=model):
+                    description = generate_run(
+                        r["attacks"]["dlg"], r["defenses"][name],
+                        r["models"][model], r["datasets"]["cifar10"], .02,
+                    )
+                    settings = self.packages(description)
+                    expected = min_svd_parameters()
+                    self.assertEqual(
+                        settings[0]["dense_max_elements"],
+                        expected["dense_max_elements"] if model == "lenet5" else 0,
+                    )
+                    self.assertEqual(
+                        settings[0]["dense_max_input_size"],
+                        expected["dense_max_input_size"] if model == "lenet5" else 0,
+                    )
+                    self.assertTrue(all(parameters == settings[0] for parameters in settings))
+
     def test_presets_choose_checked_solver_and_preserve_explicit_legacy_budgets(self):
         for name in MIN_PRESETS:
             with self.subTest(preset=name):
