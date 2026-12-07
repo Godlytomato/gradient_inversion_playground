@@ -225,6 +225,14 @@ class AttackRegressionTests(unittest.TestCase):
         for name, preset in presets.items():
             with self.subTest(attack=name):
                 job = preset.build()
+                self.assertEqual(job.initialization_policy, "smooth_uniform")
+                optimizer = job.optimizer_description
+                if name in {"dlg", "idlg"}:
+                    self.assertEqual(optimizer.name, "lbfgs")
+                    self.assertEqual(optimizer.parameters["lr"], 1.0)
+                else:
+                    self.assertEqual(optimizer.name, "adam")
+                    self.assertEqual(optimizer.parameters["lr"], 0.025)
                 if isinstance(job.label_policy, function_package):
                     job.label_policy.parameters.update(population_size=4, iterations=2)
                 if job.optimizer_description.name == "lbfgs":

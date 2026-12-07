@@ -23,5 +23,5 @@ IDLG_PRESET = attack_preset_def(
     name="idlg",
     builder=idlg,
     max_iterations=300,
-    faithful=True,
+    faithful=False,
 )

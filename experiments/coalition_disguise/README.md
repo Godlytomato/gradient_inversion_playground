@@ -171,8 +171,9 @@ resized smoothly to the image dimensions before creating full-resolution sigmoid
 coordinates. The optimizer still controls every pixel. This avoids starting with
 pixel noise that weakly observed gradient directions may preserve; no ground-truth
 or disguise pixels are used in initialization. The previous pixel-noise start is
-available with `--initialization uniform_sigmoid`. The original registered presets
-remain unchanged. Initialization choice is recorded in each job's attack config.
+available with `--initialization uniform_sigmoid`. The registered presets use
+smooth raw-pixel initialization. Initialization choice is recorded in each job's
+attack config.
 
 On the locally reproduced seed-2026 CIFAR-10 image-564 case, changing only the
 initialization reduced MSE from 0.04188 to 0.00289 at the same diagnostic budget.

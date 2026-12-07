@@ -10,7 +10,7 @@ def hf_gradinv() -> reconstruction_job:
     return reconstruction_job(
         attack_type="optimization",
 
-        initialization_policy="random",
+        initialization_policy="smooth_uniform",
 
         label_policy=function_package(
             name="hf_gradinv",
@@ -26,7 +26,7 @@ def hf_gradinv() -> reconstruction_job:
         optimizer_description=function_package(
             name="adam",
             parameters={
-                "lr": 0.1,
+                "lr": 0.025,
             },
         ),
 

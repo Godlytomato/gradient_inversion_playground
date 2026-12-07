@@ -63,7 +63,7 @@ class SmoothInitializationTests(unittest.TestCase):
             self.assertEqual(default.initialization_policy, 'smooth_uniform_sigmoid')
             self.assertEqual(previous.initialization_policy, 'uniform_sigmoid')
         preset = build_attack('idlg', self.args(attack_profile='preset')).description.attack
-        self.assertEqual(preset.initialization_policy, 'random')
+        self.assertEqual(preset.initialization_policy, 'smooth_uniform')
 
     def test_incompatible_parameterization_is_rejected_before_launch(self):
         with self.assertRaisesRegex(ValueError, 'Sigmoid initialization'):

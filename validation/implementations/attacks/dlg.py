@@ -10,7 +10,7 @@ def dlg() -> reconstruction_job:
     return reconstruction_job(
         attack_type="optimization",
 
-        initialization_policy="random",
+        initialization_policy="smooth_uniform",
         label_policy="unknown",
 
         restarts=1,
@@ -45,5 +45,5 @@ DLG_PRESET = attack_preset_def(
     name="dlg",
     builder=dlg,
     max_iterations=300,
-    faithful=True,
+    faithful=False,
 )
