@@ -6,6 +6,7 @@ import inspect
 
 import yaml
 
+from run_utils.svd_settings import DENSE_DEFAULTS
 from run_def import (
     run_desc,
     function_package,
@@ -51,13 +52,18 @@ def generate_run(
         defense_parameters["target_error"] = target
 
     model = model_preset.build()
+    data = dataset_preset.build()
     if model == "lenet5" and defense_preset.name in {"min_svd_lower_bound", "min_svd_noise_reference"}:
         # Single-image CIFAR fits 768 steps within the existing basis memory cap.
         defense_parameters["krylov_max_iterations"] = 768
+    if model == "lenet5" and data.dataset == "cifar10" and data.size == 1:
+        if "dense_max_elements" in builder_parameters and "dense_max_input_size" in builder_parameters:
+            # The bounded dense solver can resolve modes that matrix-free
+            # iteration misses on a single CIFAR-10 image with LeNet-5.
+            defense_parameters.update(DENSE_DEFAULTS)
     if model.startswith("resnet") and "softplus_beta" in builder_parameters:
         defense_parameters["softplus_beta"] = 10.0
     defense = defense_preset.build(**defense_parameters)
-    data = dataset_preset.build()
 
     name = (
         f"{attack_preset.name}"
