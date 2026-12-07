@@ -8,9 +8,6 @@ from reconstruction.optimization.post_update.implementations.clamp import (
 from reconstruction.optimization.post_update.implementations.normalized_clamp import (
     normalized_clamp,
 )
-from reconstruction.optimization.post_update.implementations.morphological_denoise import (
-    morphological_denoise,
-)
 
 post_update_registry = {
     "clamp": post_update_def(
@@ -22,10 +19,5 @@ post_update_registry = {
         name="normalized_clamp",
         function=normalized_clamp,
         requires={"normalization"},
-    ),
-    "morphological_denoise": post_update_def(
-        name="morphological_denoise",
-        function=morphological_denoise,
-        requires=set(),
     ),
 }

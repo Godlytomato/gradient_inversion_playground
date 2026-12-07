@@ -59,7 +59,7 @@ The viewer reports comparisons such as:
 
 ## Try it yourself
 
-The following commands are for a **CPU-based Python 3.12 environment**. They have not been independently clean-install tested as part of this documentation change. Execute them from the repository root.
+The following commands are for a **CPU-based Python 3.12 environment**. Execute them from the repository root.
 
 ```bash
 git clone https://github.com/Godlytomato/gradient_inversion_playground.git
@@ -158,7 +158,7 @@ python run.py --schedule demo_schedule --strict-errors
 python -m streamlit run interface.py --browser.gatherUsageStats false
 ```
 
-The first real CIFAR-10 run downloads the dataset into `data/`, needs internet access, and can be computationally expensive on CPU. The repository's existing `schedual/` directory contains many other configurations; **do not run that entire directory expecting a quick demo**. The unusual spelling `schedual` is the directory name used by the current code.
+The first real CIFAR-10 run downloads the dataset into `data/`, needs internet access, and can be computationally expensive on CPU. To generate the full trained/untrained sweep in `schedule/`, use `python make_run.py --sweep` with both model checkpoints in `checkpoints/`.
 
 The runner initializes or migrates its SQLite database without deleting past experiments. **Do not use** `python -m database.setup --reset` unless you intentionally want to delete the existing database and results.
 

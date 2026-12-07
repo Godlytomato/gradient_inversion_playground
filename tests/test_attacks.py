@@ -179,6 +179,22 @@ class AttackRegressionTests(unittest.TestCase):
         with self.assertRaisesRegex(FloatingPointError, "finite scalar"):
             run_attempt(attack_information(), components, OneStepObserver(), 0)
 
+    def test_baseline_optimization_preserves_existing_model_gradients(self):
+        presets = build_registries()["attacks"]
+        for name in ("dlg", "idlg", "geiping"):
+            with self.subTest(attack=name):
+                information = attack_information()
+                parameters = tuple(information["model"].parameters())
+                for parameter, gradient in zip(parameters, information["gradients"].grads):
+                    parameter.grad = gradient.clone()
+                expected = [parameter.grad.clone() for parameter in parameters]
+
+                job = presets[name].build()
+                run_attempt(information, attack_components(job), OneStepObserver(), 0)
+
+                for parameter, gradient in zip(parameters, expected):
+                    torch.testing.assert_close(parameter.grad, gradient, rtol=0, atol=0)
+
     def test_integer_initialization_is_rejected_before_optimization(self):
         components = attack_components(dlg())
         components["initialization_policy"] = resolved_function(

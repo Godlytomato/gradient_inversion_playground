@@ -75,6 +75,7 @@ class observer:
                 return
         for policy in self.config.fail_policies:
             if policy.function(self, **policy.parameters):
+                reason = policy.name or policy.function.__name__
                 current_mse = self.current_metrics.get("mse")
                 best_mse = self.best_metrics.get("mse")
 
@@ -85,7 +86,7 @@ class observer:
 
                 print(
                     "\n[EARLY STOP FAILURE]",
-                    f"\nReason: {policy.name}",
+                    f"\nReason: {reason}",
                     f"\nCurrent MSE: {current_mse}",
                     f"\nBest MSE: {best_mse}",
                     f"\nSuccess policies: {success_config}",
@@ -94,7 +95,7 @@ class observer:
                 )
 
                 self.outcome = "failure"
-                self.outcome_reason = policy.name
+                self.outcome_reason = reason
                 return
 
     def should_stop(self) -> bool:

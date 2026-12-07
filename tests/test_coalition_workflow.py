@@ -15,10 +15,13 @@ from data.dataset_registry import dataset_dict
 from models.model_def import model_definition
 from models.model_registry import model_dict
 from experiments.coalition_disguise.common import digest, gradient, model_digest
+from experiments.coalition_disguise.attacks import build_attack
 from experiments.coalition_disguise.geometry import audit
 from experiments.coalition_disguise.inputs import build_model, select_indices
 from experiments.coalition_disguise.workflow import main, evaluate_result, subset_plan
 from experiments.coalition_disguise.residual_solver import ResidualSearchError
+from observer.observer import observer
+from transformations.transform_def import grad_package
 
 
 class SeededCoalitionWorkflowTests(unittest.TestCase):
@@ -54,6 +57,45 @@ class SeededCoalitionWorkflowTests(unittest.TestCase):
         self.assertNotEqual(a[1], c[1])
         self.assertEqual(len(set(a[1])), 100)
         self.assertEqual(select_indices(10000, 50000, 100, 2026, private_index=193)[0], 193)
+
+    def test_baseline_profiles_recover_identifiable_synthetic_image(self):
+        with torch.random.fork_rng(devices=[]):
+            torch.manual_seed(47)
+            model = torch.nn.Sequential(torch.nn.Flatten(), torch.nn.Linear(12, 3)).eval()
+            image = torch.tensor([
+                .12, .34, .56, .78, .8, .6, .4, .2, .3, .5, .7, .9,
+            ]).reshape(1, 3, 2, 2)
+            label = torch.tensor([1])
+            loss = torch.nn.functional.cross_entropy(model(image), label)
+            gradients = torch.autograd.grad(loss, tuple(model.parameters()))
+
+            for profile in ("preset", "calibrated"):
+                for name in ("dlg", "idlg", "geiping"):
+                    with self.subTest(profile=profile, attack=name):
+                        args = argparse.Namespace(
+                            seed=2026, attack_profile=profile, restarts=None, lr=None,
+                            max_iterations=60, minimum_change=1e-10, patience=200,
+                        )
+                        executable = build_attack(name, args)
+                        information = {
+                            "model": model, "gradients": grad_package(list(gradients)),
+                            "batch_size": 1, "input_shape": (3, 2, 2),
+                            "class_count": 3, "device": "cpu",
+                        }
+                        self.assertEqual(
+                            "labels" in executable.requirements.attack_information,
+                            name == "geiping",
+                        )
+                        if name == "geiping":
+                            information["labels"] = label
+                        measurement = observer(executable.observer)
+                        attack = executable.functions.attack
+                        with redirect_stdout(StringIO()):
+                            result = attack.function(
+                                information, executable.functions.components, measurement,
+                                **attack.parameters,
+                            )
+                        self.assertLess((result - image).square().mean().item(), .01)
 
     def test_fixed_disguise_is_chosen_by_gradient_before_image_evaluation(self):
         model = build_model('tiny', self.data, self.private[0][0][None], 2026)

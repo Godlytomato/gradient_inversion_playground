@@ -95,6 +95,7 @@ class BoundEvaluationTests(unittest.TestCase):
         description = generate_run(registry['attacks']['dlg'], registry['defenses']['gaussian_noise_reference'],
                                    registry['models']['lenet5'], registry['datasets']['cifar10'], .02)
         description.gradient_transformations[0].transform.parameters['scaling']['name'] = 'lower_bound_threshold'
+        description.gradient_transformations[0].transform.parameters['scaling']['parameters']['bound_method'] = 'directional_residual_v1'
         description.observer.fail_policies[0].parameters['limit'] = 1
         description.attack.optimizer_description.parameters['max_iter'] = 1
         fixture = dataset_def('cifar10', lambda: TensorDataset(

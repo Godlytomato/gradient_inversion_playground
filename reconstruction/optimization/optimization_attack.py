@@ -179,7 +179,7 @@ def run_attempt(information, components, observer, restart, effort=None):
         def closure():
             optimizer.zero_grad()
             attack_loss = objective(decode(variable))
-            attack_loss.backward()
+            attack_loss.backward(inputs=trainable)
             for mod in pre_update_mods:
                 call_component(
                     mod, information,
